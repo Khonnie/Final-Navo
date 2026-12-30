@@ -12,7 +12,7 @@
 <body>
     <header class="staff-header">
         <div class="staff-header-top"><a href="{% url 'core:home' %}" class="brand"><img
-                    src="{% static 'core/images/navologo.png' %}" alt="NAVO"></a><span class="staff-header-label">Staff
+                    src="{% static 'core/images/navologo.webp' %}" alt="NAVO"></a><span class="staff-header-label">Staff
                 workspace</span>
             <form method="post" action="{% url 'accounts:logout' %}" class="inline-form">{% csrf_token %}<button
                     class="staff-logout" type="submit">Log out</button></form>
