@@ -5,6 +5,6 @@ __pycache__/
 venv/
 .env
 staticfiles/
-media/uploads/**
+media/**
 !media/uploads/
 !media/uploads/.gitkeep
