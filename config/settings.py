@@ -51,11 +51,39 @@ SECRET_KEY = os.environ.get('DJANGO_SECRET_KEY', 'django-insecure-navo-local-dev
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = os.environ.get('DJANGO_DEBUG', '1').lower() in {'1', 'true', 'yes'}
 
-configured_allowed_hosts = [
-    host.strip()
-    for host in os.environ.get('DJANGO_ALLOWED_HOSTS', '').split(',')
-    if host.strip()
-]
+def normalize_allowed_host(raw_host):
+    """Normalize an allowed host entry for Django's ALLOWED_HOSTS."""
+    host = raw_host.strip()
+    if not host:
+        return ''
+    if '://' in host:
+        host = host.split('://', 1)[1]
+    host = host.split('/', 1)[0].strip()
+    # Django uses a leading dot for subdomain wildcards ('.example.com'),
+    # not the '*.example.com' form used by some hosting platforms.
+    if host.startswith('*.'):
+        host = host[1:]
+    return host
+
+
+def get_env_hosts(*variable_names):
+    hosts = []
+    for variable_name in variable_names:
+        for raw_host in os.environ.get(variable_name, '').split(','):
+            host = normalize_allowed_host(raw_host)
+            if host:
+                hosts.append(host)
+    return hosts
+
+
+# Always include every configured host regardless of DEBUG. Vercel also exposes
+# the current deployment/production/branch hostnames through these variables.
+configured_allowed_hosts = list(dict.fromkeys(get_env_hosts(
+    'DJANGO_ALLOWED_HOSTS',
+    'VERCEL_URL',
+    'VERCEL_PROJECT_PRODUCTION_URL',
+    'VERCEL_BRANCH_URL',
+)))
 ALLOWED_HOSTS = list(dict.fromkeys([
     *configured_allowed_hosts,
     *(['localhost', '127.0.0.1'] if DEBUG else []),
@@ -63,7 +91,7 @@ ALLOWED_HOSTS = list(dict.fromkeys([
 if not DEBUG:
     if not os.environ.get('DJANGO_SECRET_KEY'):
         raise ImproperlyConfigured('Set DJANGO_SECRET_KEY when DJANGO_DEBUG is disabled.')
-    if not os.environ.get('DJANGO_ALLOWED_HOSTS'):
+    if not configured_allowed_hosts:
         raise ImproperlyConfigured('Set DJANGO_ALLOWED_HOSTS when DJANGO_DEBUG is disabled.')
 
 
