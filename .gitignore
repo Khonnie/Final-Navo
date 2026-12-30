@@ -5,6 +5,11 @@ __pycache__/
 venv/
 .env
 staticfiles/
+
+# Media files
 media/**
+core/static/core/images/**
+
+# Keep upload directory placeholder
 !media/uploads/
 !media/uploads/.gitkeep
