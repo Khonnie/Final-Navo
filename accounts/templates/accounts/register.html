@@ -7,10 +7,13 @@
   <p>Register as an individual or business. NAVO provides the driver; you provide the vehicle.</p>
   <form method="post" novalidate>{% csrf_token %}
     {% if form.non_field_errors %}<div class="form-errors">{{ form.non_field_errors }}</div>{% endif %}
-    {% for field in form %}<div class="form-field" {% if field.name=='company_name' or
-      field.name=='business_registration_reference' %} data-business-only hidden{% endif %}><label
-        for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% for error in field.errors %}<small
-        class="error">{{ error }}</small>{% endfor %}</div>{% endfor %}
+    {% for field in form %}
+      <div class="form-field"{% if field.name == 'company_name' or field.name == 'business_registration_reference' %} data-business-only hidden{% endif %}>
+        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+        {{ field }}
+        {% for error in field.errors %}<small class="error">{{ error }}</small>{% endfor %}
+      </div>
+    {% endfor %}
     <button class="primary-button" type="submit">Create account</button>
   </form>
   <p class="account-switch">Already registered? <a href="{% url 'accounts:login' %}">Log in</a></p>
